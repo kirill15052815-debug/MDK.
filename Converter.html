@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Конвертер валют | Минимализм</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .converter-card {
+            max-width: 580px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.75rem 2rem 1rem 2rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header h1 {
+            font-size: 1.85rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.35rem;
+        }
+
+        .sub {
+            font-size: 0.85rem;
+            color: #6c7a8e;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.3rem;
+        }
+
+        .update-badge {
+            background: #e9edf2;
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .converter-body {
+            padding: 1.75rem 2rem 1.5rem 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.6rem;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #5b6e8c;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .amount-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f8fafd;
+            border-radius: 1.25rem;
+            border: 1px solid #e2e9f2;
+            transition: 0.2s;
+            padding: 0.2rem 0.2rem 0.2rem 1rem;
+        }
+
+        .amount-wrapper:focus-within {
+            border-color: #8aa0bc;
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.08);
+            background: white;
+        }
+
+        .currency-symbol {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #3e5a7c;
+            margin-right: 0.5rem;
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 0.9rem 0.8rem 0.9rem 0;
+            font-size: 1.25rem;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-family: monospace;
+            letter-spacing: 0.3px;
+        }
+
+        .amount-input::placeholder {
+            color: #bdc4d0;
+            font-weight: 400;
+        }
+
+        .double-select {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+        }
+
+        .select-block {
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .styled-select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: #f8fafd;
+            border: 1px solid #e2e9f2;
+            border-radius: 1.25rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1e2f3f;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6e8c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2em;
+        }
+
+        .styled-select:focus {
+            border-color: #8aa0bc;
+            box-shadow: 0 0 0 2px rgba(44, 62, 80, 0.1);
+        }
+
+        .convert-btn {
+            width: 100%;
+            background: #1e2f3f;
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;   
+            border-radius: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .convert-btn:active {
+            transform: scale(0.98);
+            background: #0f212f;
+        }
+
+        .result-area {
+            background: #f0f4f9;
+            border-radius: 1.5rem;
+            margin: 1.8rem 0 1rem 0;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #6c7e9e;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a2a3a;
+            word-break: break-word;
+            margin-top: 0.3rem;
+            font-family: monospace;
+        }
+
+        .history-section {
+            background: #fefefe;
+            border-top: 1px solid #eef2f8;
+            padding: 1.5rem 2rem 2rem 2rem;
+        }
+
+        .history-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .history-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            letter-spacing: -0.2px;
+        }
+
+        .history-clear {
+            background: none;
+            border: none;
+            font-size: 0.7rem;
+            color: #9aaebf;
+            cursor: pointer;
+            transition: color 0.2s;
+            font-weight: 500;
+            padding: 0.5rem;
+        }
+
+        .history-clear:active {
+            color: #e25c5c;
+        }
+
+        .history-list {
+            list-style: none;
+            max-height: 260px;
+            overflow-y: auto;
+            padding-right: 0.2rem;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .history-item {
+            background: #f9fbfe;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 0.65rem;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ecf0f5;
+        }
+
+        .history-detail {
+            font-weight: 500;
+            color: #1e2f3f;
+        }
+
+        .history-time {
+            font-size: 0.65rem;
+            color: #8c9bb0;
+            font-family: monospace;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #b7c2d2;
+            padding: 1.8rem 0;
+            font-size: 0.85rem;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #1e2f3f;
+            color: white;
+            padding: 0.7rem 1.4rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        @media (max-width: 500px) {
+            .converter-body, .card-header, .history-section {
+                padding-left: 1.25rem;
+                padding-right: 1.25rem;
+            }
+            .result-value {
+                font-size: 1.6rem;
+            }
+            .toast-msg {
+                white-space: normal;
+                text-align: center;
+                max-width: 80%;
+                font-size: 0.75rem;
+            }
+            .double-select {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+            .select-block {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="converter-card">
+    <div class="card-header">
+        <h1>Currency converter</h1>
+        <div class="sub">
+            <span>⚡ фиксированные курсы</span>
+            <span class="update-badge">5 мировых валют</span>
+        </div>
+    </div>
+
+    <div class="converter-body">
+        <div class="input-group">
+            <div class="label">Сумма</div>
+            <div class="amount-wrapper">
+                <span class="currency-symbol">💵</span>
+                <input type="number" id="amountInput" class="amount-input" placeholder="0.00" value="100" step="any" inputmode="decimal">
+            </div>
+        </div>
+
+        <div class="double-select">
+            <div class="select-block">
+                <div class="label">Из</div>
+                <select id="fromCurrency" class="styled-select"></select>
+            </div>
+            <div class="select-block">
+                <div class="label">В</div>
+                <select id="toCurrency" class="styled-select"></select>
+            </div>
+        </div>
+
+        <button id="convertBtn" class="convert-btn">
+            <span>⟳</span> Конвертировать
+        </button>
+
+        <div class="result-area" id="resultArea">
+            <div class="result-label">ИТОГОВАЯ СУММА</div>
+            <div class="result-value" id="convertedResult">—</div>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <div class="history-header">
+            <h3>📋 Последние операции</h3>
+            <button id="clearHistoryBtn" class="history-clear">Очистить</button>
+        </div>
+        <ul id="historyList" class="history-list">
+            <li class="empty-history">Нет операций</li>
+        </ul>
+    </div>
+</div>
+
+<div id="toastMessage" class="toast-msg"></div>
+
+<script>
+    (function() {
+        // КУРСЫ ВАЛЮТ (фиксированные)
+        const CURRENCIES = {
+            RUB: { name: "Российский рубль", rateToRub: 1.0000 },
+            USD: { name: "Доллар США", rateToRub: 70.50 },
+            EUR: { name: "Евро", rateToRub: 76.20 },
+            GBP: { name: "Фунт стерлингов", rateToRub: 89.40 },
+            CNY: { name: "Китайский юань", rateToRub: 9.75 }
+        };
+        
+        const currencyCodes = Object.keys(CURRENCIES);
+        let conversionHistory = [];
+        const HISTORY_LIMIT = 10;
+        let toastTimeout = null;
+        
+        // DOM элементы
+        let amountInput, fromSelect, toSelect, convertBtn, clearBtn, resultSpan, historyList, toastMsg;
+        
+        function showToast(message, duration = 2000) {
+            if (!toastMsg) return;
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastMsg.textContent = message;
+            toastMsg.classList.add("show");
+            toastTimeout = setTimeout(() => {
+                toastMsg.classList.remove("show");
+            }, duration);
+        }
+        
+        function convertCurrency(amount, fromCode, toCode) {
+            const numAmount = parseFloat(amount);
+            if (isNaN(numAmount) || numAmount <= 0) return null;
+            
+            const fromRate = CURRENCIES[fromCode]?.rateToRub;
+            const toRate = CURRENCIES[toCode]?.rateToRub;
+            if (!fromRate || !toRate) return null;
+            
+            const result = (numAmount * fromRate) / toRate;
+            return Number(result.toFixed(6));
+        }
+        
+        function renderHistoryUI() {
+            if (!historyList) return;
+            
+            if (conversionHistory.length === 0) {
+                historyList.innerHTML = '<li class="empty-history">📭 Нет операций</li>';
+                return;
+            }
+            
+            historyList.innerHTML = "";
+            for (let i = 0; i < conversionHistory.length; i++) {
+                const item = conversionHistory[i];
+                const li = document.createElement("li");
+                li.className = "history-item";
+                
+                const detailSpan = document.createElement("span");
+                detailSpan.className = "history-detail";
+                const formattedAmount = Number(item.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const formattedResult = Number(item.result).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                detailSpan.innerHTML = `${formattedAmount} ${item.from} → ${formattedResult} ${item.to}`;
+                
+                const timeSpan = document.createElement("span");
+                timeSpan.className = "history-time";
+                timeSpan.textContent = item.timestamp;
+                
+                li.appendChild(detailSpan);
+                li.appendChild(timeSpan);
+                historyList.appendChild(li);
+            }
+        }
+        
+        function addHistoryEntry(entry) {
+            conversionHistory.unshift(entry);
+            if (conversionHistory.length > HISTORY_LIMIT) conversionHistory.pop();
+            renderHistoryUI();
+        }
+        
+        function clearHistory() {
+            conversionHistory = [];
+            renderHistoryUI();
+            showToast("История очищена", 1800);
+        }
+        
+        // ГЛАВНАЯ ФУНКЦИЯ ОБНОВЛЕНИЯ РЕЗУЛЬТАТА
+        function updateResult() {
+            if (!amountInput || !fromSelect || !toSelect || !resultSpan) return;
+            
+            let rawAmount = amountInput.value.trim();
+            if (rawAmount === "") rawAmount = "0";
+            const amount = parseFloat(rawAmount);
+            const fromCode = fromSelect.value;
+            const toCode = toSelect.value;
+            
+            console.log("Обновление результата:", amount, fromCode, toCode); // для отладки на телефоне
+            
+            if (isNaN(amount) || amount <= 0) {
+                resultSpan.textContent = "—";
+                return;
+            }
+            
+            const converted = convertCurrency(amount, fromCode, toCode);
+            if (converted !== null) {
+                const formattedResult = converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+                resultSpan.innerHTML = `${formattedResult} ${toCode}`;
+            } else {
+                resultSpan.textContent = "—";
+            }
+        }
+        
+        function performConversionAndSave() {
+            if (!amountInput || !fromSelect || !toSelect || !resultSpan) return;
+            
+            let rawAmount = amountInput.value.trim();
+            if (rawAmount === "") rawAmount = "0";
+            const amount = parseFloat(rawAmount);
+            const fromCode = fromSelect.value;
+            const toCode = toSelect.value;
+            
+            if (isNaN(amount) || amount <= 0) {
+                resultSpan.textContent = "❌ Ошибка";
+                showToast("Введите корректную сумму (> 0)", 1800);
+                return;
+            }
+            
+            const converted = convertCurrency(amount, fromCode, toCode);
+            if (converted === null) {
+                resultSpan.textContent = "—";
+                showToast("Ошибка конвертации", 1500);
+                return;
+            }
+            
+            const formattedResult = converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+            resultSpan.innerHTML = `${formattedResult} ${toCode}`;
+            
+            const now = new Date();
+            const timestamp = `${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute:'2-digit' })}`;
+            addHistoryEntry({
+                from: fromCode,
+                to: toCode,
+                amount: amount,
+                result: converted,
+                timestamp: timestamp
+            });
+            
+            showToast(`✅ ${amount} ${fromCode} → ${converted.toFixed(4)} ${toCode}`, 1300);
+        }
+        
+        function populateCurrencySelects() {
+            if (!fromSelect || !toSelect) return;
+            
+            fromSelect.innerHTML = "";
+            toSelect.innerHTML = "";
+            
+            for (let i = 0; i < currencyCodes.length; i++) {
+                const code = currencyCodes[i];
+                const optionFrom = document.createElement("option");
+                optionFrom.value = code;
+                optionFrom.textContent = `${code} – ${CURRENCIES[code].name}`;
+                fromSelect.appendChild(optionFrom);
+                
+                const optionTo = document.createElement("option");
+                optionTo.value = code;
+                optionTo.textContent = `${code} – ${CURRENCIES[code].name}`;
+                toSelect.appendChild(optionTo);
+            }
+            
+            fromSelect.value = "USD";
+            toSelect.value = "EUR";
+        }
+        
+        function addDemoEntries() {
+            const demoTime = new Date();
+            const timeStr = `${demoTime.toLocaleDateString()} ${demoTime.toLocaleTimeString([], { hour: '2-digit', minute:'2-digit' })}`;
+            
+            conversionHistory = [];
+            addHistoryEntry({
+                from: "USD",
+                to: "RUB",
+                amount: 100,
+                result: 7050.00,
+                timestamp: timeStr
+            });
+            
+            const eurToGbp = (50 * 76.20 / 89.40).toFixed(6);
+            addHistoryEntry({
+                from: "EUR",
+                to: "GBP",
+                amount: 50,
+                result: parseFloat(eurToGbp),
+                timestamp: timeStr
+            });
+        }
+        
+        // ОСНОВНАЯ ИНИЦИАЛИЗАЦИЯ
+        function init() {
+            // Получаем элементы
+            amountInput = document.getElementById("amountInput");
+            fromSelect = document.getElementById("fromCurrency");
+            toSelect = document.getElementById("toCurrency");
+            convertBtn = document.getElementById("convertBtn");
+            clearBtn = document.getElementById("clearHistoryBtn");
+            resultSpan = document.getElementById("convertedResult");
+            historyList = document.getElementById("historyList");
+            toastMsg = document.getElementById("toastMessage");
+            
+            if (!amountInput || !fromSelect || !toSelect) {
+                console.error("Элементы не найдены");
+                return;
+            }
+            
+            // Заполняем списки валют
+            populateCurrencySelects();
+            
+            // Добавляем демо-записи
+            addDemoEntries();
+            
+            // Принудительное обновление результата
+            updateResult();
+            
+            // Обработчик для кнопки конвертации
+            if (convertBtn) {
+                convertBtn.onclick = function(e) {
+                    e.preventDefault();
+                    performConversionAndSave();
+                };
+            }
+            
+            // КЛЮЧЕВОЕ РЕШЕНИЕ ДЛЯ iOS: 
+            // принудительно обновляем результат при изменении select через setInterval проверки
+            // и через событие focus/blur
+            let lastFromValue = fromSelect.value;
+            let lastToValue = toSelect.value;
+            
+            function checkAndUpdate() {
+                if (fromSelect.value !== lastFromValue || toSelect.value !== lastToValue) {
+                    lastFromValue = fromSelect.value;
+                    lastToValue = toSelect.value;
+                    updateResult();
+                    console.log("Селекты изменились, обновлено");
+                }
+            }
+            
+            // Проверка каждые 300 мс (для iOS, где change не всегда срабатывает)
+            setInterval(checkAndUpdate, 300);
+            
+            // Дополнительные обработчики
+            fromSelect.addEventListener("change", function() {
+                setTimeout(updateResult, 10);
+            });
+            toSelect.addEventListener("change", function() {
+                setTimeout(updateResult, 10);
+            });
+            
+            // Для сенсорных устройств - при касании селекта
+            fromSelect.addEventListener("touchend", function() {
+                setTimeout(updateResult, 200);
+            });
+            toSelect.addEventListener("touchend", function() {
+                setTimeout(updateResult, 200);
+            });
+            
+            // Для поля ввода суммы
+            amountInput.addEventListener("input", updateResult);
+            amountInput.addEventListener("change", updateResult);
+            
+            // Кнопка очистки истории
+            if (clearBtn) {
+                clearBtn.onclick = function(e) {
+                    e.preventDefault();
+                    clearHistory();
+                };
+            }
+            
+            showToast("✨ Конвертер готов | USD, EUR, GBP, CNY, RUB", 2500);
+        }
+        
+        // Запуск после полной загрузки страницы
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init);
+        } else {
+            init();
+        }
+    })();
+</script>
+</body>
+</html>
